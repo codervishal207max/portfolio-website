@@ -1,49 +1,153 @@
-<script>
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", () => {
+    const navToggle = document.querySelector(".nav-toggle");
+    const navLinks = document.querySelector(".nav-links");
 
-    const form = document.getElementById("contact-form");
-    const sendBtn = document.getElementById("send-btn");
-
-    form.addEventListener("submit", async function(e) {
-        e.preventDefault();
-
-        sendBtn.innerText = "Sending...";
-        sendBtn.disabled = true;
-
-        const name = document.getElementById("name").value;
-        const email = document.getElementById("email").value;
-        const message = document.getElementById("message").value;
-
-        try {
-            const res = await fetch("http://127.0.0.1:5000/api/contact", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    name: name,
-                    email: email,
-                    message: message
-                })
-            });
-
-            const data = await res.json();
-
-            if (data.status === "success") {
-                alert("Message sent successfully!");
-                form.reset();
-            } else {
-                alert("Error: " + data.message);
-            }
-
-        } catch (err) {
-            console.error("Server error:", err);
-            alert("Server not running!");
-        }
-
-        sendBtn.innerText = "Send Message";
-        sendBtn.disabled = false;
+    navToggle.addEventListener("click", () => {
+        const isOpen = navLinks.classList.toggle("open");
+        navToggle.setAttribute("aria-expanded", String(isOpen));
+        document.body.classList.toggle("menu-open", isOpen);
     });
 
+    navLinks.addEventListener("click", (event) => {
+        if (event.target.matches("a")) {
+            navLinks.classList.remove("open");
+            navToggle.setAttribute("aria-expanded", "false");
+            document.body.classList.remove("menu-open");
+        }
+    });
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const contactForm = document.getElementById("contact-form");
+    contactForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const message = document.getElementById("message").value.trim();
+        const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
+        const body = encodeURIComponent(`${message}\n\nFrom: ${name}\nEmail: ${email}`);
+        window.location.href = `mailto:codervishal207@gmail.com?subject=${subject}&body=${body}`;
+    });
+
+    setupCertificates();
 });
-</script>
+
+function setupCertificates() {
+    const storageKey = "vishalPortfolioCertificates";
+    const grid = document.getElementById("certificate-grid");
+    const manager = document.getElementById("certificate-manager");
+    const preview = document.getElementById("certificate-preview");
+    const form = document.getElementById("certificate-form");
+
+    let certificates = [];
+    try {
+        certificates = JSON.parse(localStorage.getItem(storageKey)) || [];
+    } catch (error) {
+        certificates = [];
+    }
+
+    function renderCertificates() {
+        grid.innerHTML = "";
+        if (!certificates.length) {
+            grid.innerHTML = `
+                <div class="certificate-empty">
+                    <div><strong>No certificates added yet</strong><span>Add your first achievement to showcase it here.</span></div>
+                </div>`;
+            return;
+        }
+
+        certificates.forEach((certificate, index) => {
+            const card = document.createElement("article");
+            card.className = "certificate-card";
+            card.tabIndex = 0;
+            card.setAttribute("role", "button");
+            card.setAttribute("aria-label", `Preview ${certificate.title}`);
+
+            const isPdf = certificate.type === "application/pdf";
+            card.innerHTML = `
+                <div class="certificate-image">
+                    ${isPdf
+                        ? '<span class="pdf-preview">PDF CERTIFICATE</span>'
+                        : `<img src="${certificate.data}" alt="${escapeHtml(certificate.title)}">`}
+                </div>
+                <div class="certificate-info">
+                    <h3>${escapeHtml(certificate.title)}</h3>
+                    <p>${escapeHtml(certificate.issuer)}${certificate.date ? " · " + escapeHtml(certificate.date) : ""}</p>
+                </div>`;
+
+            const openPreview = () => openCertificatePreview(certificate);
+            card.addEventListener("click", openPreview);
+            card.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openPreview();
+                }
+            });
+            card.addEventListener("contextmenu", (event) => {
+                event.preventDefault();
+                if (confirm(`Remove "${certificate.title}" from this portfolio?`)) {
+                    certificates.splice(index, 1);
+                    localStorage.setItem(storageKey, JSON.stringify(certificates));
+                    renderCertificates();
+                }
+            });
+            grid.appendChild(card);
+        });
+    }
+
+    document.getElementById("open-certificate-manager").addEventListener("click", () => {
+        manager.showModal();
+    });
+
+    manager.querySelector(".dialog-close").addEventListener("click", () => manager.close());
+    preview.querySelector(".dialog-close").addEventListener("click", () => preview.close());
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const file = document.getElementById("certificate-file").files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            certificates.push({
+                title: document.getElementById("certificate-title").value.trim(),
+                issuer: document.getElementById("certificate-issuer").value.trim(),
+                date: document.getElementById("certificate-date").value.trim(),
+                type: file.type,
+                data: reader.result
+            });
+
+            try {
+                localStorage.setItem(storageKey, JSON.stringify(certificates));
+                renderCertificates();
+                form.reset();
+                manager.close();
+            } catch (error) {
+                alert("This file is too large for browser storage. Please use a smaller image (under 3 MB).");
+            }
+        };
+        reader.readAsDataURL(file);
+    });
+
+    function openCertificatePreview(certificate) {
+        const content = document.getElementById("preview-content");
+        content.innerHTML = certificate.type === "application/pdf"
+            ? `<iframe src="${certificate.data}" title="${escapeHtml(certificate.title)}"></iframe>`
+            : `<img src="${certificate.data}" alt="${escapeHtml(certificate.title)}">`;
+        preview.showModal();
+    }
+
+    function escapeHtml(value) {
+        const element = document.createElement("div");
+        element.textContent = value || "";
+        return element.innerHTML;
+    }
+
+    [manager, preview].forEach((dialog) => {
+        dialog.addEventListener("click", (event) => {
+            if (event.target === dialog) dialog.close();
+        });
+    });
+
+    renderCertificates();
+}
