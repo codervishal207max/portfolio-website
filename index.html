@@ -159,7 +159,6 @@
                     <p class="section-kicker">04 / Achievements</p>
                     <h2>Certificates</h2>
                 </div>
-                <button class="button button-secondary" id="open-certificate-manager" type="button">+ Add certificate</button>
             </div>
             <div class="certificate-grid" id="certificate-grid" aria-live="polite"></div>
         </section>
@@ -192,27 +191,6 @@
         <p>Made with <span aria-hidden="true">❤️ & ☕</span> by Vishl Fulbandhe </p>
         <a href="#home" class="back-top">Back to top ↑</a>
     </footer>
-
-    <dialog id="certificate-manager" class="dialog">
-        <form method="dialog" id="certificate-form">
-            <div class="dialog-header">
-                <div>
-                    <p class="section-kicker">Certificate details</p>
-                    <h2>Add certificate</h2>
-                </div>
-                <button type="button" class="dialog-close" aria-label="Close">×</button>
-            </div>
-            <label for="certificate-title">Certificate name</label>
-            <input type="text" id="certificate-title" required>
-            <label for="certificate-issuer">Issuing organization</label>
-            <input type="text" id="certificate-issuer" required>
-            <label for="certificate-date">Date</label>
-            <input type="text" id="certificate-date" placeholder="June 2026">
-            <label for="certificate-file">Certificate image or PDF</label>
-            <input type="file" id="certificate-file" accept="image/*,.pdf" required>
-            <button type="submit" class="button button-primary">Save certificate</button>
-        </form>
-    </dialog>
 
     <dialog id="certificate-preview" class="dialog preview-dialog">
         <button type="button" class="dialog-close preview-close" aria-label="Close preview">×</button>

@@ -2,6 +2,7 @@
 <html>
 <head>
     <title>Vishal Admin Inbox</title>
+    <link rel="stylesheet" href="style.css">
 
     <style>
         body {
@@ -26,14 +27,64 @@
             color: #94a3b8;
             font-size: 12px;
         }
+        .certificate-admin {
+            max-width: 1180px;
+            margin: 40px auto;
+        }
+        .certificate-admin .section-heading h2 {
+            margin-bottom: 24px;
+        }
+        .certificate-admin .certificate-grid {
+            margin-top: 20px;
+        }
+        .certificate-admin .button {
+            margin-bottom: 16px;
+        }
     </style>
 </head>
 
 <body>
 
 <h1>📩 Vishal Portfolio Inbox</h1>
+<section class="certificate-admin">
+    <div class="section-heading row-heading">
+        <div>
+            <p class="section-kicker">Portfolio management</p>
+            <h2>Certificates</h2>
+        </div>
+        <button class="button button-primary" id="open-certificate-manager" type="button">+ Add certificate</button>
+    </div>
+    <div class="certificate-grid" id="certificate-grid" aria-live="polite"></div>
+</section>
 <div id="messages">Loading...</div>
 
+<dialog id="certificate-manager" class="dialog">
+    <form method="dialog" id="certificate-form">
+        <div class="dialog-header">
+            <div>
+                <p class="section-kicker">Certificate details</p>
+                <h2>Add certificate</h2>
+            </div>
+            <button type="button" class="dialog-close" aria-label="Close">×</button>
+        </div>
+        <label for="certificate-title">Certificate name</label>
+        <input type="text" id="certificate-title" required>
+        <label for="certificate-issuer">Issuing organization</label>
+        <input type="text" id="certificate-issuer" required>
+        <label for="certificate-date">Date</label>
+        <input type="text" id="certificate-date" placeholder="June 2026">
+        <label for="certificate-file">Certificate image or PDF</label>
+        <input type="file" id="certificate-file" accept="image/*,.pdf" required>
+        <button type="submit" class="button button-primary">Save certificate</button>
+    </form>
+</dialog>
+
+<dialog id="certificate-preview" class="dialog preview-dialog">
+    <button type="button" class="dialog-close preview-close" aria-label="Close preview">×</button>
+    <div id="preview-content"></div>
+</dialog>
+
+<script src="script2.js"></script>
 <script>
 async function loadMessages() {
     try {

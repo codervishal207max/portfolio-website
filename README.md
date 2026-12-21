@@ -28,14 +28,13 @@ python -m http.server 8000
 
 Open [http://localhost:8000](http://localhost:8000) in your browser. You can also open `index.html` directly, though using a local server is recommended.
 
-## Adding certificates
+## Managing certificates
 
-1. Open the **Certificates** section and select **Add certificate**.
-2. Enter the certificate name and issuing organization; optionally add a date.
-3. Choose an image or PDF and save. Select a certificate card to preview it.
-4. To remove a certificate, right-click its card and confirm.
+1. Open `admin.html` on the same browser and device used to view the portfolio.
+2. Select **Add certificate**, enter its details, choose an image or PDF, and save.
+3. Select a certificate card to preview it. To remove one, right-click its card and confirm.
 
-Certificates are stored in the browser's local storage on the device where they are added. They are not uploaded or synchronized, so adding a certificate in your own browser does **not** make it visible to portfolio visitors. Keep certificate files small (the manager suggests images under 3 MB).
+The public portfolio does not show the add button. Certificates are stored only in that browser's local storage; they are not uploaded or synchronized and will not appear for other visitors. The unlinked admin page is not password-protected, so this is not secure authentication. Keep certificate files small (under 3 MB is recommended).
 
 ## Personalizing the site
 

@@ -2,32 +2,37 @@ document.addEventListener("DOMContentLoaded", () => {
     const navToggle = document.querySelector(".nav-toggle");
     const navLinks = document.querySelector(".nav-links");
 
-    navToggle.addEventListener("click", () => {
-        const isOpen = navLinks.classList.toggle("open");
-        navToggle.setAttribute("aria-expanded", String(isOpen));
-        document.body.classList.toggle("menu-open", isOpen);
-    });
+    if (navToggle && navLinks) {
+        navToggle.addEventListener("click", () => {
+            const isOpen = navLinks.classList.toggle("open");
+            navToggle.setAttribute("aria-expanded", String(isOpen));
+            document.body.classList.toggle("menu-open", isOpen);
+        });
 
-    navLinks.addEventListener("click", (event) => {
-        if (event.target.matches("a")) {
-            navLinks.classList.remove("open");
-            navToggle.setAttribute("aria-expanded", "false");
-            document.body.classList.remove("menu-open");
-        }
-    });
+        navLinks.addEventListener("click", (event) => {
+            if (event.target.matches("a")) {
+                navLinks.classList.remove("open");
+                navToggle.setAttribute("aria-expanded", "false");
+                document.body.classList.remove("menu-open");
+            }
+        });
+    }
 
-    document.getElementById("year").textContent = new Date().getFullYear();
+    const year = document.getElementById("year");
+    if (year) year.textContent = new Date().getFullYear();
 
     const contactForm = document.getElementById("contact-form");
-    contactForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const name = document.getElementById("name").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const message = document.getElementById("message").value.trim();
-        const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
-        const body = encodeURIComponent(`${message}\n\nFrom: ${name}\nEmail: ${email}`);
-        window.location.href = `mailto:codervishal207@gmail.com?subject=${subject}&body=${body}`;
-    });
+    if (contactForm) {
+        contactForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const message = document.getElementById("message").value.trim();
+            const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
+            const body = encodeURIComponent(`${message}\n\nFrom: ${name}\nEmail: ${email}`);
+            window.location.href = `mailto:codervishal207@gmail.com?subject=${subject}&body=${body}`;
+        });
+    }
 
     setupCertificates();
 });
@@ -38,6 +43,7 @@ function setupCertificates() {
     const manager = document.getElementById("certificate-manager");
     const preview = document.getElementById("certificate-preview");
     const form = document.getElementById("certificate-form");
+    const openManagerButton = document.getElementById("open-certificate-manager");
 
     let certificates = [];
     try {
@@ -95,39 +101,39 @@ function setupCertificates() {
         });
     }
 
-    document.getElementById("open-certificate-manager").addEventListener("click", () => {
-        manager.showModal();
-    });
-
-    manager.querySelector(".dialog-close").addEventListener("click", () => manager.close());
     preview.querySelector(".dialog-close").addEventListener("click", () => preview.close());
 
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const file = document.getElementById("certificate-file").files[0];
-        if (!file) return;
+    if (manager && form && openManagerButton) {
+        openManagerButton.addEventListener("click", () => manager.showModal());
+        manager.querySelector(".dialog-close").addEventListener("click", () => manager.close());
 
-        const reader = new FileReader();
-        reader.onload = () => {
-            certificates.push({
-                title: document.getElementById("certificate-title").value.trim(),
-                issuer: document.getElementById("certificate-issuer").value.trim(),
-                date: document.getElementById("certificate-date").value.trim(),
-                type: file.type,
-                data: reader.result
-            });
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const file = document.getElementById("certificate-file").files[0];
+            if (!file) return;
 
-            try {
-                localStorage.setItem(storageKey, JSON.stringify(certificates));
-                renderCertificates();
-                form.reset();
-                manager.close();
-            } catch (error) {
-                alert("This file is too large for browser storage. Please use a smaller image (under 3 MB).");
-            }
-        };
-        reader.readAsDataURL(file);
-    });
+            const reader = new FileReader();
+            reader.onload = () => {
+                certificates.push({
+                    title: document.getElementById("certificate-title").value.trim(),
+                    issuer: document.getElementById("certificate-issuer").value.trim(),
+                    date: document.getElementById("certificate-date").value.trim(),
+                    type: file.type,
+                    data: reader.result
+                });
+
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(certificates));
+                    renderCertificates();
+                    form.reset();
+                    manager.close();
+                } catch (error) {
+                    alert("This file is too large for browser storage. Please use a smaller image (under 3 MB).");
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
 
     function openCertificatePreview(certificate) {
         const content = document.getElementById("preview-content");
@@ -143,7 +149,7 @@ function setupCertificates() {
         return element.innerHTML;
     }
 
-    [manager, preview].forEach((dialog) => {
+    [manager, preview].filter(Boolean).forEach((dialog) => {
         dialog.addEventListener("click", (event) => {
             if (event.target === dialog) dialog.close();
         });
