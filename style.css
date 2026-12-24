@@ -242,6 +242,13 @@ button, input, textarea { font: inherit; }
 }
 .certificate-card { overflow: hidden; cursor: pointer; transition: .25s ease; }
 .certificate-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(0,0,0,.22); }
+.certificate-owner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 48px; }
+.certificate-count { color: var(--muted); font-size: 13px; }
+.certificate-owner-actions [hidden] { display: none; }
+.certificate-status { min-height: 1.5em; margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.certificate-preview-trigger { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.certificate-remove { margin: 0 14px 14px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-raised); color: var(--ink); cursor: pointer; }
+.certificate-remove:hover { border-color: var(--blue); }
 .certificate-image { height: 130px; background: #1a263b; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .certificate-image img { width: 100%; height: 100%; object-fit: cover; }
 .pdf-preview { color: var(--blue); font-size: 13px; font-weight: 800; }
@@ -302,6 +309,7 @@ footer p { margin: 0; text-align: center; color: #a4afc4; font-size: 13px; }
 }
 .dialog::backdrop { background: rgba(11,16,32,.72); backdrop-filter: blur(4px); }
 .dialog form { padding: 28px; display: grid; }
+.dialog form input[type="file"] { color: var(--muted); }
 .dialog-header { display: flex; justify-content: space-between; align-items: start; }
 .dialog-header h2 { margin: 3px 0 18px; font-family: "Manrope", sans-serif; }
 .dialog-close {
@@ -372,6 +380,8 @@ footer p { margin: 0; text-align: center; color: #a4afc4; font-size: 13px; }
     .section-heading h2 { margin-bottom: 30px; }
     .row-heading { align-items: start; }
     .row-heading .button { margin-top: 28px; }
+    .certificate-owner-actions { margin: 20px 0 28px; }
+    .certificate-owner-actions .button { margin-top: 0; }
     .text-link { display: none; }
     .about-lead { font-size: 28px; }
     .project-grid, .certificate-grid, .skills-grid { grid-template-columns: 1fr; }

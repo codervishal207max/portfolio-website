@@ -159,7 +159,14 @@
                     <p class="section-kicker">04 / Achievements</p>
                     <h2>Certificates</h2>
                 </div>
+                <div class="certificate-owner-actions">
+                    <span id="certificate-count" class="certificate-count">0 of 5 certificates</span>
+                    <button class="button button-secondary" id="certificate-login-button" type="button">Owner sign in</button>
+                    <button class="button button-secondary" id="certificate-logout-button" type="button" hidden>Sign out</button>
+                    <button class="button button-primary" id="open-certificate-manager" type="button" hidden>Add certificate</button>
+                </div>
             </div>
+            <p id="certificate-status" class="certificate-status" role="status" aria-live="polite"></p>
             <div class="certificate-grid" id="certificate-grid" aria-live="polite"></div>
         </section>
 
@@ -195,6 +202,44 @@
     <dialog id="certificate-preview" class="dialog preview-dialog">
         <button type="button" class="dialog-close preview-close" aria-label="Close preview">×</button>
         <div id="preview-content"></div>
+    </dialog>
+
+    <dialog id="certificate-login" class="dialog">
+        <form id="certificate-login-form">
+            <div class="dialog-header">
+                <div>
+                    <p class="section-kicker">Owner access</p>
+                    <h2>Sign in to manage certificates</h2>
+                </div>
+                <button type="button" class="dialog-close" aria-label="Close">×</button>
+            </div>
+            <label for="certificate-password">Admin password</label>
+            <input type="password" id="certificate-password" autocomplete="current-password" required>
+            <p id="certificate-login-status" class="certificate-status" role="status" aria-live="polite"></p>
+            <button type="submit" class="button button-primary">Sign in</button>
+        </form>
+    </dialog>
+
+    <dialog id="certificate-manager" class="dialog">
+        <form id="certificate-form">
+            <div class="dialog-header">
+                <div>
+                    <p class="section-kicker">Certificate details</p>
+                    <h2>Add certificate</h2>
+                </div>
+                <button type="button" class="dialog-close" aria-label="Close">×</button>
+            </div>
+            <label for="certificate-title">Certificate name</label>
+            <input type="text" id="certificate-title" maxlength="120" required>
+            <label for="certificate-issuer">Issuing organization</label>
+            <input type="text" id="certificate-issuer" maxlength="120" required>
+            <label for="certificate-date">Date</label>
+            <input type="text" id="certificate-date" maxlength="40" placeholder="June 2026">
+            <label for="certificate-file">Certificate image or PDF (max 3 MB)</label>
+            <input type="file" id="certificate-file" accept="image/jpeg,image/png,image/webp,.pdf" required>
+            <p id="certificate-form-status" class="certificate-status" role="status" aria-live="polite"></p>
+            <button type="submit" class="button button-primary">Save certificate</button>
+        </form>
     </dialog>
 
     <script src="script2.js"></script>

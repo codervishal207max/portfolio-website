@@ -15,26 +15,26 @@ A responsive personal portfolio for **Vishal Fulbandhe**, a third-year Artificia
 - HTML5
 - CSS3
 - Vanilla JavaScript
+- Node.js (no additional packages required)
 
 ## Run locally
 
-No package installation or build step is required. Clone the repository and serve the project directory with any static web server. For example, with Python:
+Use Node.js 18 or newer. In PowerShell, open the project folder, set a private password of at least 12 characters, then start the app:
 
 ```powershell
-git clone https://github.com/codervishal207max/portfolio-website.git
-cd portfolio-website
-python -m http.server 8000
+$env:CERTIFICATE_ADMIN_PASSWORD = Read-Host "Set a private admin password"
+node server.js
 ```
 
-Open [http://localhost:8000](http://localhost:8000) in your browser. You can also open `index.html` directly, though using a local server is recommended.
+Open [http://localhost:8000](http://localhost:8000) in your browser. Stop the server with **Ctrl+C**. Do not use Python's static server or open `index.html` directly; certificate management needs the Node API.
 
 ## Managing certificates
 
-1. Open `admin.html` on the same browser and device used to view the portfolio.
-2. Select **Add certificate**, enter its details, choose an image or PDF, and save. You can add up to five certificates.
-3. Select a certificate card to preview it. To remove one, right-click its card and confirm.
+1. In the Certificates section, select **Owner sign in** and enter the admin password.
+2. Select **Add certificate**, enter its details, choose a JPEG, PNG, WebP, or PDF (maximum 3 MB), and save.
+3. You can add up to five certificates. While signed in, select **Remove** on a card to delete it.
 
-The public portfolio does not show the add button. Certificates are stored only in that browser's local storage; they are not uploaded or synchronized and will not appear for other visitors. The unlinked admin page is not password-protected, so this is not secure authentication. Keep certificate files small (under 3 MB is recommended).
+The add button appears only after owner sign-in. The server checks authorization for every change; certificate data is shared with portfolio visitors. Certificates are saved in `data/certificates.json`. Back up this file, and use hosting with persistent storage. For deployment, configure `CERTIFICATE_ADMIN_PASSWORD`, set `NODE_ENV=production`, enable HTTPS, and use a Node.js host with a persistent disk. Static-only hosting such as GitHub Pages cannot run the owner-only certificate API.
 
 ## Personalizing the site
 

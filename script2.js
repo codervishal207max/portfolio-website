@@ -38,30 +38,32 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function setupCertificates() {
-    const storageKey = "vishalPortfolioCertificates";
     const certificateLimit = 5;
     const grid = document.getElementById("certificate-grid");
-    const manager = document.getElementById("certificate-manager");
     const preview = document.getElementById("certificate-preview");
+    const manager = document.getElementById("certificate-manager");
+    const loginDialog = document.getElementById("certificate-login");
     const form = document.getElementById("certificate-form");
-    const openManagerButton = document.getElementById("open-certificate-manager");
     const certificateCount = document.getElementById("certificate-count");
+    const status = document.getElementById("certificate-status");
+    const loginButton = document.getElementById("certificate-login-button");
+    const logoutButton = document.getElementById("certificate-logout-button");
+    const openManagerButton = document.getElementById("open-certificate-manager");
+    const loginForm = document.getElementById("certificate-login-form");
+    const loginStatus = document.getElementById("certificate-login-status");
+    const formStatus = document.getElementById("certificate-form-status");
 
     let certificates = [];
-    try {
-        certificates = JSON.parse(localStorage.getItem(storageKey)) || [];
-    } catch (error) {
-        certificates = [];
-    }
+    let authenticated = false;
 
     function renderCertificates() {
         grid.innerHTML = "";
-        if (certificateCount) {
-            certificateCount.textContent = `${certificates.length} of ${certificateLimit} certificates`;
-        }
-        if (openManagerButton) {
-            openManagerButton.disabled = certificates.length >= certificateLimit;
-        }
+        certificateCount.textContent = `${certificates.length} of ${certificateLimit} certificates`;
+        loginButton.hidden = authenticated;
+        logoutButton.hidden = !authenticated;
+        openManagerButton.hidden = !authenticated;
+        openManagerButton.disabled = certificates.length >= certificateLimit;
+
         if (!certificates.length) {
             grid.innerHTML = `
                 <div class="certificate-empty">
@@ -70,15 +72,15 @@ function setupCertificates() {
             return;
         }
 
-        certificates.forEach((certificate, index) => {
+        certificates.forEach((certificate) => {
             const card = document.createElement("article");
             card.className = "certificate-card";
-            card.tabIndex = 0;
-            card.setAttribute("role", "button");
-            card.setAttribute("aria-label", `Preview ${certificate.title}`);
-
             const isPdf = certificate.type === "application/pdf";
-            card.innerHTML = `
+            const previewButton = document.createElement("button");
+            previewButton.type = "button";
+            previewButton.className = "certificate-preview-trigger";
+            previewButton.setAttribute("aria-label", `Preview ${certificate.title}`);
+            previewButton.innerHTML = `
                 <div class="certificate-image">
                     ${isPdf
                         ? '<span class="pdf-preview">PDF CERTIFICATE</span>'
@@ -89,82 +91,162 @@ function setupCertificates() {
                     <p>${escapeHtml(certificate.issuer)}${certificate.date ? " · " + escapeHtml(certificate.date) : ""}</p>
                 </div>`;
 
-            const openPreview = () => openCertificatePreview(certificate);
-            card.addEventListener("click", openPreview);
-            card.addEventListener("keydown", (event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    openPreview();
-                }
-            });
-            card.addEventListener("contextmenu", (event) => {
-                event.preventDefault();
-                if (confirm(`Remove "${certificate.title}" from this portfolio?`)) {
-                    certificates.splice(index, 1);
-                    localStorage.setItem(storageKey, JSON.stringify(certificates));
-                    renderCertificates();
-                }
-            });
+            previewButton.addEventListener("click", () => openCertificatePreview(certificate));
+            card.appendChild(previewButton);
+            if (authenticated) {
+                const removeButton = document.createElement("button");
+                removeButton.type = "button";
+                removeButton.className = "certificate-remove";
+                removeButton.textContent = "Remove";
+                removeButton.addEventListener("click", async () => {
+                    if (confirm(`Remove "${certificate.title}" from this portfolio?`)) {
+                        try {
+                            await apiRequest(`/api/certificates/${encodeURIComponent(certificate.id)}`, { method: "DELETE" });
+                            await refreshCertificates();
+                            status.textContent = "Certificate removed.";
+                        } catch (error) {
+                            status.textContent = error.message;
+                        }
+                    }
+                });
+                card.appendChild(removeButton);
+            }
             grid.appendChild(card);
         });
     }
 
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: "same-origin",
+            ...options,
+            headers: {
+                ...(options.body ? { "Content-Type": "application/json" } : {}),
+                ...options.headers
+            }
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            if (response.status === 401) {
+                authenticated = false;
+                renderCertificates();
+            }
+            throw new Error(result.error || "The request could not be completed.");
+        }
+        return result;
+    }
+
+    async function refreshCertificates() {
+        certificates = await apiRequest("/api/certificates");
+        renderCertificates();
+    }
+
+    async function checkOwnerSession() {
+        const session = await apiRequest("/api/admin/session");
+        authenticated = session.authenticated;
+        renderCertificates();
+    }
+
+    loginButton.addEventListener("click", () => {
+        loginStatus.textContent = "";
+        loginDialog.showModal();
+    });
+    loginDialog.querySelector(".dialog-close").addEventListener("click", () => loginDialog.close());
+    manager.querySelector(".dialog-close").addEventListener("click", () => manager.close());
     preview.querySelector(".dialog-close").addEventListener("click", () => preview.close());
 
-    if (manager && form && openManagerButton) {
-        openManagerButton.addEventListener("click", () => {
-            if (certificates.length < certificateLimit) manager.showModal();
-        });
-        manager.querySelector(".dialog-close").addEventListener("click", () => manager.close());
+    loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const passwordInput = document.getElementById("certificate-password");
+        const submitButton = loginForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        loginStatus.textContent = "Signing in...";
+        try {
+            await apiRequest("/api/admin/login", {
+                method: "POST",
+                body: JSON.stringify({ password: passwordInput.value })
+            });
+            passwordInput.value = "";
+            authenticated = true;
+            loginDialog.close();
+            await refreshCertificates();
+            status.textContent = "Signed in. You can now manage your certificates.";
+        } catch (error) {
+            loginStatus.textContent = error.message;
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
 
-        form.addEventListener("submit", (event) => {
-            event.preventDefault();
-            if (certificates.length >= certificateLimit) {
-                alert(`You can add up to ${certificateLimit} certificates.`);
-                manager.close();
-                return;
-            }
+    logoutButton.addEventListener("click", async () => {
+        try {
+            await apiRequest("/api/admin/logout", { method: "POST" });
+            authenticated = false;
+            renderCertificates();
+            status.textContent = "Signed out.";
+        } catch (error) {
+            status.textContent = error.message;
+        }
+    });
 
-            const file = document.getElementById("certificate-file").files[0];
-            if (!file) return;
+    openManagerButton.addEventListener("click", () => {
+        if (authenticated && certificates.length < certificateLimit) {
+            formStatus.textContent = "";
+            manager.showModal();
+        }
+    });
 
-            const saveButton = form.querySelector('button[type="submit"]');
-            saveButton.disabled = true;
-            const reader = new FileReader();
-            reader.onload = () => {
-                if (certificates.length >= certificateLimit) {
-                    alert(`You can add up to ${certificateLimit} certificates.`);
-                    saveButton.disabled = false;
-                    return;
-                }
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!authenticated) {
+            formStatus.textContent = "Sign in as the owner before adding certificates.";
+            return;
+        }
+        if (certificates.length >= certificateLimit) {
+            formStatus.textContent = `You can add up to ${certificateLimit} certificates.`;
+            return;
+        }
 
-                const updatedCertificates = certificates.concat({
+        const file = document.getElementById("certificate-file").files[0];
+        if (!file) return;
+        if (file.size > 3 * 1024 * 1024) {
+            formStatus.textContent = "Choose a certificate file smaller than 3 MB.";
+            return;
+        }
+
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        formStatus.textContent = "Saving certificate...";
+        try {
+            const data = await readFileAsDataUrl(file);
+            await apiRequest("/api/certificates", {
+                method: "POST",
+                body: JSON.stringify({
                     title: document.getElementById("certificate-title").value.trim(),
                     issuer: document.getElementById("certificate-issuer").value.trim(),
                     date: document.getElementById("certificate-date").value.trim(),
-                    type: file.type,
-                    data: reader.result
-                });
+                    data
+                })
+            });
+            await refreshCertificates();
+            form.reset();
+            manager.close();
+            status.textContent = "Certificate added.";
+        } catch (error) {
+            formStatus.textContent = error.message;
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
 
-                try {
-                    localStorage.setItem(storageKey, JSON.stringify(updatedCertificates));
-                    certificates = updatedCertificates;
-                    renderCertificates();
-                    form.reset();
-                    manager.close();
-                } catch (error) {
-                    alert("This file is too large for browser storage. Please use a smaller image (under 3 MB).");
-                } finally {
-                    saveButton.disabled = false;
-                }
-            };
-            reader.onerror = () => {
-                saveButton.disabled = false;
-                alert("The certificate file could not be read. Please choose another file and try again.");
-            };
-            reader.readAsDataURL(file);
+    [manager, loginDialog, preview].forEach((dialog) => {
+        dialog.addEventListener("click", (event) => {
+            if (event.target === dialog) dialog.close();
         });
-    }
+    });
+
+    Promise.all([refreshCertificates(), checkOwnerSession()]).catch((error) => {
+        status.textContent = `Could not load certificates: ${error.message}`;
+    });
 
     function openCertificatePreview(certificate) {
         const content = document.getElementById("preview-content");
@@ -174,17 +256,18 @@ function setupCertificates() {
         preview.showModal();
     }
 
+    function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error("The certificate file could not be read."));
+            reader.readAsDataURL(file);
+        });
+    }
+
     function escapeHtml(value) {
         const element = document.createElement("div");
         element.textContent = value || "";
         return element.innerHTML;
     }
-
-    [manager, preview].filter(Boolean).forEach((dialog) => {
-        dialog.addEventListener("click", (event) => {
-            if (event.target === dialog) dialog.close();
-        });
-    });
-
-    renderCertificates();
 }
