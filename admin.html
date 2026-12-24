@@ -37,8 +37,26 @@
         .certificate-admin .certificate-grid {
             margin-top: 20px;
         }
+        .certificate-admin-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .certificate-admin-actions > span,
+        .certificate-admin-hint {
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .certificate-admin-hint {
+            margin: -30px 0 20px;
+        }
         .certificate-admin .button {
             margin-bottom: 16px;
+        }
+        .certificate-admin .button:disabled {
+            cursor: not-allowed;
+            opacity: .55;
+            transform: none;
         }
     </style>
 </head>
@@ -50,10 +68,14 @@
     <div class="section-heading row-heading">
         <div>
             <p class="section-kicker">Portfolio management</p>
-            <h2>Certificates</h2>
+            <h2>Featured certificates</h2>
         </div>
-        <button class="button button-primary" id="open-certificate-manager" type="button">+ Add certificate</button>
+        <div class="certificate-admin-actions">
+            <span id="certificate-count" aria-live="polite">0 of 5 certificates</span>
+            <button class="button button-primary" id="open-certificate-manager" type="button">+ Add certificate</button>
+        </div>
     </div>
+    <p class="certificate-admin-hint">Add up to five certificates. They will appear in the portfolio when viewed in this browser.</p>
     <div class="certificate-grid" id="certificate-grid" aria-live="polite"></div>
 </section>
 <div id="messages">Loading...</div>

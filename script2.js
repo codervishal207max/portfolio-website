@@ -39,11 +39,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function setupCertificates() {
     const storageKey = "vishalPortfolioCertificates";
+    const certificateLimit = 5;
     const grid = document.getElementById("certificate-grid");
     const manager = document.getElementById("certificate-manager");
     const preview = document.getElementById("certificate-preview");
     const form = document.getElementById("certificate-form");
     const openManagerButton = document.getElementById("open-certificate-manager");
+    const certificateCount = document.getElementById("certificate-count");
 
     let certificates = [];
     try {
@@ -54,10 +56,16 @@ function setupCertificates() {
 
     function renderCertificates() {
         grid.innerHTML = "";
+        if (certificateCount) {
+            certificateCount.textContent = `${certificates.length} of ${certificateLimit} certificates`;
+        }
+        if (openManagerButton) {
+            openManagerButton.disabled = certificates.length >= certificateLimit;
+        }
         if (!certificates.length) {
             grid.innerHTML = `
                 <div class="certificate-empty">
-                    <div><strong>No certificates added yet</strong><span>Add your first achievement to showcase it here.</span></div>
+                    <div><strong>No certificates added yet</strong><span>Add up to five achievements to showcase them here.</span></div>
                 </div>`;
             return;
         }
@@ -104,17 +112,33 @@ function setupCertificates() {
     preview.querySelector(".dialog-close").addEventListener("click", () => preview.close());
 
     if (manager && form && openManagerButton) {
-        openManagerButton.addEventListener("click", () => manager.showModal());
+        openManagerButton.addEventListener("click", () => {
+            if (certificates.length < certificateLimit) manager.showModal();
+        });
         manager.querySelector(".dialog-close").addEventListener("click", () => manager.close());
 
         form.addEventListener("submit", (event) => {
             event.preventDefault();
+            if (certificates.length >= certificateLimit) {
+                alert(`You can add up to ${certificateLimit} certificates.`);
+                manager.close();
+                return;
+            }
+
             const file = document.getElementById("certificate-file").files[0];
             if (!file) return;
 
+            const saveButton = form.querySelector('button[type="submit"]');
+            saveButton.disabled = true;
             const reader = new FileReader();
             reader.onload = () => {
-                certificates.push({
+                if (certificates.length >= certificateLimit) {
+                    alert(`You can add up to ${certificateLimit} certificates.`);
+                    saveButton.disabled = false;
+                    return;
+                }
+
+                const updatedCertificates = certificates.concat({
                     title: document.getElementById("certificate-title").value.trim(),
                     issuer: document.getElementById("certificate-issuer").value.trim(),
                     date: document.getElementById("certificate-date").value.trim(),
@@ -123,13 +147,20 @@ function setupCertificates() {
                 });
 
                 try {
-                    localStorage.setItem(storageKey, JSON.stringify(certificates));
+                    localStorage.setItem(storageKey, JSON.stringify(updatedCertificates));
+                    certificates = updatedCertificates;
                     renderCertificates();
                     form.reset();
                     manager.close();
                 } catch (error) {
                     alert("This file is too large for browser storage. Please use a smaller image (under 3 MB).");
+                } finally {
+                    saveButton.disabled = false;
                 }
+            };
+            reader.onerror = () => {
+                saveButton.disabled = false;
+                alert("The certificate file could not be read. Please choose another file and try again.");
             };
             reader.readAsDataURL(file);
         });
